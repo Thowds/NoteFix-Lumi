@@ -5,6 +5,7 @@ Este documento registrará as decisões técnicas e arquiteturais importantes do
 ## Índice de ADRs
 
 - [ADR-0002 — Abstração IExecutable](ADR/ADR-0002-IExecutable.md)
+- [ADR-0003 — Contrato IPlanner](ADR/ADR-0003-IPlanner.md)
 
 ## Registro de decisões
 
