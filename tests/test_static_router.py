@@ -1,65 +1,64 @@
 import unittest
+from typing import Sequence
 
-from lumi_core.agents.text_agent import TextAgent
+from lumi_core.agents.i_agent import IAgent
 from lumi_core.executables.echo_executable import EchoExecutable
+from lumi_core.executables.i_executable import IExecutable
 from lumi_core.router.static_router import StaticRouter
+from lumi_core.tasks.i_task import ITask
 from lumi_core.tasks.task import Task
+
+
+class FakeAgentRegistry:
+    def __init__(self, candidates: Sequence[IAgent]) -> None:
+        self.candidates = candidates
+        self.received_tasks: list[ITask] = []
+
+    def get_candidates(self, task: ITask) -> Sequence[IAgent]:
+        self.received_tasks.append(task)
+        return self.candidates
+
+
+class FakeAgent:
+    def __init__(self, name: str) -> None:
+        self.name = name
+
+    def can_execute(self, task: ITask) -> bool:
+        raise AssertionError("Router must not evaluate agent capability")
+
+    def execute(self, task: ITask) -> str:
+        return self.name
 
 
 class StaticRouterTests(unittest.TestCase):
     def setUp(self) -> None:
-        self.router = StaticRouter()
+        self.task = Task("task-1", "Selecionar agente")
 
-    def test_returns_text_agent_for_supported_operations(self) -> None:
-        operations = (
-            "uppercase",
-            "lowercase",
-            "word_count",
-            "reverse",
-        )
+    def test_requests_candidates_for_received_task(self) -> None:
+        registry = FakeAgentRegistry([])
+        router = StaticRouter(registry)
 
-        for operation in operations:
-            with self.subTest(operation=operation):
-                task = Task(
-                    identifier="task-1",
-                    objective="Transformar texto",
-                    context={
-                        "operation": operation,
-                        "text": "Lumi Core",
-                    },
-                )
+        router.route(self.task)
 
-                self.assertIsInstance(
-                    self.router.route(task),
-                    TextAgent,
-                )
+        self.assertEqual(registry.received_tasks, [self.task])
 
-    def test_returns_echo_executable_for_unknown_operation(self) -> None:
-        task = Task(
-            identifier="task-1",
-            objective="Operação desconhecida",
-            context={
-                "operation": "unknown",
-                "text": "Lumi Core",
-            },
-        )
+    def test_selects_first_candidate(self) -> None:
+        first = FakeAgent("first")
+        second = FakeAgent("second")
+        registry = FakeAgentRegistry([first, second])
+        router = StaticRouter(registry)
 
-        self.assertIsInstance(
-            self.router.route(task),
-            EchoExecutable,
-        )
+        selected: IExecutable = router.route(self.task)
 
-    def test_returns_echo_executable_when_operation_is_missing(self) -> None:
-        task = Task(
-            identifier="task-1",
-            objective="Sem operação",
-            context={"text": "Lumi Core"},
-        )
+        self.assertIs(selected, first)
 
-        self.assertIsInstance(
-            self.router.route(task),
-            EchoExecutable,
-        )
+    def test_returns_echo_executable_without_candidates(self) -> None:
+        registry = FakeAgentRegistry([])
+        router = StaticRouter(registry)
+
+        selected = router.route(self.task)
+
+        self.assertIsInstance(selected, EchoExecutable)
 
 
 if __name__ == "__main__":

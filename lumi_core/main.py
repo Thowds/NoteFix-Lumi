@@ -1,3 +1,5 @@
+from lumi_core.agents.static_agent_registry import StaticAgentRegistry
+from lumi_core.agents.text_agent import TextAgent
 from lumi_core.kernel.kernel import Kernel
 from lumi_core.planning.simple_planner import SimplePlanner
 from lumi_core.request.request import Request
@@ -16,7 +18,8 @@ def main() -> None:
         metadata={},
     )
     plan = SimplePlanner().create_plan(request)
-    results = Kernel(StaticRouter()).execute(plan)
+    agent_registry = StaticAgentRegistry([TextAgent()])
+    results = Kernel(StaticRouter(agent_registry)).execute(plan)
 
     print("Resultados:")
     for result in results:
