@@ -2,16 +2,20 @@ import unittest
 
 from lumi_core.planning.plan import Plan
 from lumi_core.planning.simple_planner import SimplePlanner
+from lumi_core.request.request import Request
 
 
 class SimplePlannerTests(unittest.TestCase):
     def setUp(self) -> None:
         self.planner = SimplePlanner()
-        self.request = {
-            "objective": "Executar planejamento simples",
-            "user": "Lumi",
-            "constraints": ["local", "determinístico"],
-        }
+        self.request = Request(
+            objective="Executar planejamento simples",
+            context={
+                "user": "Lumi",
+                "constraints": ["local", "determinístico"],
+            },
+            metadata={"source": "test"},
+        )
 
     def test_creates_plan(self) -> None:
         plan = self.planner.create_plan(self.request)
@@ -27,10 +31,10 @@ class SimplePlannerTests(unittest.TestCase):
     def test_preserves_objective(self) -> None:
         plan = self.planner.create_plan(self.request)
 
-        self.assertEqual(plan.objective, self.request["objective"])
-        self.assertEqual(plan.tasks[0].objective, self.request["objective"])
+        self.assertEqual(plan.objective, self.request.objective)
+        self.assertEqual(plan.tasks[0].objective, self.request.objective)
 
-    def test_preserves_remaining_request_as_task_context(self) -> None:
+    def test_preserves_request_context_as_task_context(self) -> None:
         plan = self.planner.create_plan(self.request)
 
         self.assertEqual(
@@ -41,15 +45,17 @@ class SimplePlannerTests(unittest.TestCase):
             },
         )
 
-    def test_raises_error_when_objective_is_missing(self) -> None:
-        with self.assertRaises(ValueError):
-            self.planner.create_plan({"context": "sem objetivo"})
-
     def test_raises_error_when_objective_is_empty(self) -> None:
         for objective in ("", "   "):
             with self.subTest(objective=objective):
                 with self.assertRaises(ValueError):
-                    self.planner.create_plan({"objective": objective})
+                    self.planner.create_plan(
+                        Request(
+                            objective=objective,
+                            context={},
+                            metadata={},
+                        )
+                    )
 
 
 if __name__ == "__main__":

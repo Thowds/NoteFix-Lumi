@@ -4,18 +4,17 @@ Este repositório contém o projeto LumiOS e sua documentação.
 
 ## Lumi Core
 
-A estrutura inicial da Lumi Core está organizada como um projeto Python modular, ainda sem funcionalidades implementadas.
+A Lumi Core possui uma demonstração funcional mínima e local do fluxo de
+planejamento, roteamento e execução.
 
-```text
-lumi_core/
-├── kernel/
-├── router/
-├── skills/
-├── agents/
-├── memory/
-├── utils/
-└── main.py
+Na raiz do projeto, execute:
+
+```powershell
+python -m lumi_core.main
 ```
+
+Informe um objetivo quando solicitado. A demonstração cria um plano simples,
+executa sua tarefa localmente e imprime o resultado.
 
 ## Documentação
 
