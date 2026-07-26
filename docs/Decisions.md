@@ -7,6 +7,7 @@ Este documento registrará as decisões técnicas e arquiteturais importantes do
 - [ADR-0002 — Abstração IExecutable](ADR/ADR-0002-IExecutable.md)
 - [ADR-0003 — Contrato IPlanner](ADR/ADR-0003-IPlanner.md)
 - [ADR-0004 — AgentRegistry](ADR/ADR-0004-AgentRegistry.md)
+- [ADR-0005 — CodexAgent](ADR/ADR-0005-CodexAgent.md)
 
 ## Registro de decisões
 
